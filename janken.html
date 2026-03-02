@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>AIRPORT 本日の運試しイベント</title>
+<style>
+  body {
+    font-family: "Yu Gothic", sans-serif;
+    text-align: center;
+    background: linear-gradient(#F8EDEE, #E3A5B0);
+    padding: 20px;
+  }
+  h1 { margin-top: 10px; }
+  .hand-btn img {
+    width: 90px;
+    margin: 10px;
+    cursor: pointer;
+  }
+  #result {
+    font-size: 24px;
+    margin-top: 20px;
+    white-space: pre-line;
+  }
+  #confetti {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    display: none;
+  }
+  #staffBtn {
+    position: fixed;
+    top: 10px; right: 10px;
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="staffBtn">🔑 STAFF</div>
+
+<h1>AIRPORT</h1>
+<h2>本日の運試しイベント</h2>
+<p>当たりでハイボールプレゼント</p>
+
+<div class="hand-btn">
+ <span style="font-size:80px; cursor:pointer;" onclick="play('グー')">✊</span>
+  <span style="font-size:80px; cursor:pointer;" onclick="play('チョキ')">✌️</span>
+  <span style="font-size:80px; cursor:pointer;" onclick="play('パー')">✋</span>
+
+
+</div>
+
+<div id="result">じゃんけん…</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+let gameOver = false;  // ← 1回勝負のフラグ
+
+function play(myHand) {
+  if (gameOver) return;  // ← すでに勝負済みなら何もしない
+
+  const hands = ["グー", "チョキ", "パー"];
+  const cpuHand = hands[Math.floor(Math.random() * 3)];
+
+  let result = "";
+
+  if (myHand === cpuHand) {
+    result = "あいこ！";
+  } else if (
+    (myHand === "グー" && cpuHand === "チョキ") ||
+    (myHand === "チョキ" && cpuHand === "パー") ||
+    (myHand === "パー" && cpuHand === "グー")
+  ) {
+    result = "あなたの勝ち！\nフロント9番に連絡し、じゃんけんゲームで勝ったことをお知らせください。";
+    gameOver = true;
+    startConfetti();   // ← 勝ったので終了
+  } else {
+    result = "あなたの負け…また挑戦してね！";
+    gameOver = true;   // ← 負けても終了
+  }
+
+  document.getElementById("result").innerHTML =
+    "あなた：" + myHand + "<br>相手：" + cpuHand + "<br>" + result;
+}
+function startConfetti() {
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.display = "block";
+
+  const confettiCount = 200;
+  const confetti = [];
+
+  for (let i = 0; i < confettiCount; i++) {
+    confetti.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 2,
+      d: Math.random() * confettiCount,
+      color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+      tilt: Math.random() * 10 - 10
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confetti.forEach((c, i) => {
+      ctx.beginPath();
+      ctx.fillStyle = c.color;
+      ctx.fillRect(c.x, c.y, c.r, c.r * 2);
+    });
+    update();
+  }
+
+  function update() {
+    confetti.forEach((c, i) => {
+      c.y += Math.cos(c.d) + 1 + c.r / 2;
+      c.x += Math.sin(c.d);
+
+      if (c.y > canvas.height) {
+        confetti[i] = {
+          x: Math.random() * canvas.width,
+          y: -10,
+          r: c.r,
+          d: c.d,
+          color: c.color,
+          tilt: c.tilt
+        };
+      }
+    });
+  }
+
+  setInterval(draw, 20);
+}
+
+</script>
+
+
+</body>
+</html>
+
